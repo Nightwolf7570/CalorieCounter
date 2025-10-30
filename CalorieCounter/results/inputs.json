@@ -1,0 +1,18 @@
+{
+  "meal_description": {
+    "concept": "meal_nutrition_analysis.MealDescription",
+    "content": "meal_description_text"
+  },
+  "nutritional_data_list": {
+    "concept": "meal_nutrition_analysis.NutritionalData",
+    "content": {
+      "name": "name_value",
+      "portion": "portion_value",
+      "calories": 0.0,
+      "protein_g": 0.0,
+      "carbs_g": 0.0,
+      "fat_g": 0.0,
+      "fiber_g": 0.0
+    }
+  }
+}

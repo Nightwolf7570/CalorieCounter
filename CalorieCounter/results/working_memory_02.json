@@ -1,0 +1,642 @@
+{
+    "root": {
+        "brief": {
+            "stuff_code": "T9DzG",
+            "stuff_name": "brief",
+            "concept": {
+                "code": "Text",
+                "domain": "native",
+                "description": "A text",
+                "structure_class_name": "TextContent",
+                "refines": null
+            },
+            "content": {
+                "text": "Create a workflow called CalorieCounter that accepts a meal description as text and returns JSON with items [{name, portion, calories, protein_g, carbs_g, fat_g, fiber_g?}] and totals {calories, protein_g, carbs_g, fat_g}. Output JSON only."
+            }
+        },
+        "plan_draft": {
+            "stuff_code": "HTbcF",
+            "stuff_name": "plan_draft",
+            "concept": {
+                "code": "PlanDraft",
+                "domain": "builder",
+                "description": "Natural-language pipeline plan text describing sequences, inputs, outputs.",
+                "structure_class_name": "TextContent",
+                "refines": null
+            },
+            "content": {
+                "text": "# CalorieCounter Pipeline Plan\n\n## Initial Inputs\n- meal_description\n\n## Pipeline Structure\n\n### SEQUENCE\n\n**Pipe 1: LLM - Parse Meal Components**\n- Analyzes the meal description and identifies individual food items with their portions\n- Inputs: meal_description\n- Output: meal_items (structured list)\n- Structured output: list of objects with fields: name, portion\n\n**Pipe 2: BATCH on meal_items \u2192 SEQUENCE**\n\nProcesses each meal_item through:\n\n**Pipe 2.1: LLM - Calculate Nutritional Information**\n- Estimates nutritional values for the specific food item and portion\n- Inputs: meal_item (with name, portion)\n- Output: nutritional_data (structured object)\n- Structured output: object with fields: name, portion, calories, protein_g, carbs_g, fat_g, fiber_g\n\n**Pipe 3: LLM - Calculate Totals and Format Output**\n- Aggregates all nutritional data and calculates totals, formats as final JSON\n- Inputs: nutritional_data (list from batch), meal_description\n- Output: calorie_counter_result (structured object)\n- Structured output: object with fields: items (array), totals (object with calories, protein_g, carbs_g, fat_g)"
+            }
+        },
+        "concept_drafts": {
+            "stuff_code": "6cG5A",
+            "stuff_name": "concept_drafts",
+            "concept": {
+                "code": "ConceptDrafts",
+                "domain": "builder",
+                "description": "Textual draft of the concepts to create.",
+                "structure_class_name": "TextContent",
+                "refines": null
+            },
+            "content": {
+                "text": "### Concept MealDescription\nA textual description of a meal that may include one or more food items with their quantities or portions.\n\nrefines: Text\n\n### Concept MealItem\nA single food item from a meal with its portion size.\n\n**Structure:**\n- name\n  - description: The name of the food item\n  - type: text\n  - required: true\n- portion\n  - description: The portion size or quantity of the food item\n  - type: text\n  - required: true\n\n### Concept NutritionalData\nComplete nutritional information for a food item including macronutrients and calories.\n\n**Structure:**\n- name\n  - description: The name of the food item\n  - type: text\n  - required: true\n- portion\n  - description: The portion size or quantity of the food item\n  - type: text\n  - required: true\n- calories\n  - description: Total calories in the portion\n  - type: number\n  - required: true\n- protein_g\n  - description: Protein content in grams\n  - type: number\n  - required: true\n- carbs_g\n  - description: Carbohydrate content in grams\n  - type: number\n  - required: true\n- fat_g\n  - description: Fat content in grams\n  - type: number\n  - required: true\n- fiber_g\n  - description: Fiber content in grams\n  - type: number\n\n### Concept CalorieCounterResult\nThe complete nutritional breakdown of a meal including individual items and aggregated totals.\n\n**Structure:**\n- items\n  - description: List of food items with their nutritional information\n  - type: array of NutritionalData\n  - required: true\n- totals\n  - description: Aggregated nutritional totals for the entire meal\n  - type: object\n  - required: true\n  - fields:\n    - calories (number, required)\n    - protein_g (number, required)\n    - carbs_g (number, required)\n    - fat_g (number, required)"
+            }
+        },
+        "concept_specs": {
+            "stuff_code": "TkVTr",
+            "stuff_name": "concept_specs",
+            "concept": {
+                "code": "ConceptSpec",
+                "domain": "concept",
+                "description": "A specification for a concept including its code, description, and a structure draft as plain text.",
+                "structure_class_name": "ConceptSpec",
+                "refines": null
+            },
+            "content": {
+                "items": [
+                    {
+                        "the_concept_code": "MealDescription",
+                        "description": "A textual description of a meal that may include one or more food items with their quantities or portions.",
+                        "structure": null,
+                        "refines": "Text",
+                        "__class__": "ConceptSpec",
+                        "__module__": "pipelex.builder.concept.concept_spec"
+                    },
+                    {
+                        "the_concept_code": "MealItem",
+                        "description": "A single food item from a meal with its portion size.",
+                        "structure": {
+                            "name": {
+                                "the_field_name": "name",
+                                "description": "The name of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "portion": {
+                                "the_field_name": "portion",
+                                "description": "The portion size or quantity of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            }
+                        },
+                        "refines": null,
+                        "__class__": "ConceptSpec",
+                        "__module__": "pipelex.builder.concept.concept_spec"
+                    },
+                    {
+                        "the_concept_code": "NutritionalData",
+                        "description": "Complete nutritional information for a food item including macronutrients and calories.",
+                        "structure": {
+                            "name": {
+                                "the_field_name": "name",
+                                "description": "The name of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "portion": {
+                                "the_field_name": "portion",
+                                "description": "The portion size or quantity of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "calories": {
+                                "the_field_name": "calories",
+                                "description": "Total calories in the portion",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "protein_g": {
+                                "the_field_name": "protein_g",
+                                "description": "Protein content in grams",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "carbs_g": {
+                                "the_field_name": "carbs_g",
+                                "description": "Carbohydrate content in grams",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "fat_g": {
+                                "the_field_name": "fat_g",
+                                "description": "Fat content in grams",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "fiber_g": {
+                                "the_field_name": "fiber_g",
+                                "description": "Fiber content in grams",
+                                "type": "number",
+                                "required": null,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            }
+                        },
+                        "refines": null,
+                        "__class__": "ConceptSpec",
+                        "__module__": "pipelex.builder.concept.concept_spec"
+                    },
+                    {
+                        "the_concept_code": "CalorieCounterResult",
+                        "description": "The complete nutritional breakdown of a meal including individual items and aggregated totals.",
+                        "structure": {
+                            "items": {
+                                "the_field_name": "items",
+                                "description": "List of food items with their nutritional information",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            },
+                            "totals": {
+                                "the_field_name": "totals",
+                                "description": "Aggregated nutritional totals for the entire meal",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null,
+                                "__class__": "ConceptStructureSpec",
+                                "__module__": "pipelex.builder.concept.concept_spec"
+                            }
+                        },
+                        "refines": null,
+                        "__class__": "ConceptSpec",
+                        "__module__": "pipelex.builder.concept.concept_spec"
+                    }
+                ]
+            }
+        },
+        "flow_draft": {
+            "stuff_code": "LBpHd",
+            "stuff_name": "flow_draft",
+            "concept": {
+                "code": "FlowDraft",
+                "domain": "builder",
+                "description": "Draft of the flow of the pipeline.",
+                "structure_class_name": "TextContent",
+                "refines": null
+            },
+            "content": {
+                "text": "# CalorieCounter Pipeline Structure\n\n```yaml\npipeline_code: CalorieCounter\n\ndescription: Accepts a meal description and returns complete nutritional breakdown with individual items and totals in JSON format.\n\ninitial_inputs:\n  meal_description: MealDescription\n\npipes:\n  # Main pipe - orchestrates the entire workflow\n  - pipe_code: process_meal_nutrition\n    type: PipeSequence\n    description: Orchestrates the complete meal nutrition analysis from parsing to final output\n    inputs:\n      meal_description: MealDescription\n    result: calorie_counter_result\n    output: CalorieCounterResult\n    steps:\n      - pipe: parse_meal_components\n        result: meal_items\n      - pipe: analyze_items_nutrition\n        result: nutritional_data_list\n      - pipe: calculate_totals_and_format\n        result: calorie_counter_result\n\n  - pipe_code: parse_meal_components\n    type: PipeLLM\n    description: Analyzes the meal description and extracts individual food items with their portions\n    inputs:\n      meal_description: MealDescription\n    result: meal_items\n    output: MealItem[]\n\n  - pipe_code: analyze_items_nutrition\n    type: PipeBatch\n    description: Processes each meal item to calculate its nutritional information\n    inputs:\n      meal_items: MealItem[]\n    result: nutritional_data_list\n    output: NutritionalData[]\n    input_list_name: meal_items\n    input_item_name: meal_item\n    branch_pipe_code: calculate_item_nutrition\n\n  - pipe_code: calculate_item_nutrition\n    type: PipeLLM\n    description: Estimates nutritional values for a specific food item and portion\n    inputs:\n      meal_item: MealItem\n    result: nutritional_data\n    output: NutritionalData\n\n  - pipe_code: calculate_totals_and_format\n    type: PipeLLM\n    description: Aggregates all nutritional data, calculates totals, and formats as final JSON output\n    inputs:\n      nutritional_data_list: NutritionalData[]\n      meal_description: MealDescription\n    result: calorie_counter_result\n    output: CalorieCounterResult\n```\n\n---\n\n## Variables Recap\n\n| Variable | Description | Concept | Multiplicity | Refines |\n|----------|-------------|---------|--------------|---------|\n| `meal_description` | Input text describing the meal | MealDescription | Single | Text |\n| `meal_items` | Parsed food items with portions | MealItem | List [] | - |\n| `meal_item` | Individual food item in batch | MealItem | Single | - |\n| `nutritional_data` | Nutrition info for one item | NutritionalData | Single | - |\n| `nutritional_data_list` | Nutrition info for all items | NutritionalData | List [] | - |\n| `calorie_counter_result` | Final JSON with items and totals | CalorieCounterResult | Single | Text |"
+            }
+        },
+        "prepared_flow": {
+            "stuff_code": "jjbsy",
+            "stuff_name": "prepared_flow",
+            "concept": {
+                "code": "FlowDraft",
+                "domain": "builder",
+                "description": "Draft of the flow of the pipeline.",
+                "structure_class_name": "TextContent",
+                "refines": null
+            },
+            "content": {
+                "text": "Let me narrate the flow step by step:\n\n1. The workflow starts with `meal_description` (text input describing a meal)\n2. The main pipe `process_meal_nutrition` orchestrates three sequential steps:\n   - First, `parse_meal_components` takes the meal description and extracts individual food items with portions into `meal_items` (a list)\n   - Second, `analyze_items_nutrition` batches over `meal_items`, processing each item through `calculate_item_nutrition` to get nutritional data, producing `nutritional_data_list`\n   - Third, `calculate_totals_and_format` takes the nutritional data list and aggregates it into the final JSON output `calorie_counter_result`\n\nNow checking for consistency:\n\n\u2705 **Main pipe check**: `process_meal_nutrition` is appropriate and answers the brief\n\u2705 **Main pipe inputs**: Takes only `meal_description` which matches the brief's requirement\n\u2705 **Batching**: `analyze_items_nutrition` correctly batches over the list `meal_items`\n\u2705 **Variable consistency**: All variables flow logically through the pipeline\n\u274c **Issue found**: In `calculate_totals_and_format`, the pipe takes `meal_description` as input, but this variable is not available in the scope of the PipeSequence steps. The PipeSequence only passes results from previous steps, not the original inputs.\n\nThe flow has been checked and fixed:\n\n```yaml\npipeline_code: CalorieCounter\n\ndescription: Accepts a meal description and returns complete nutritional breakdown with individual items and totals in JSON format.\n\ninitial_inputs:\n  meal_description: MealDescription\n\npipes:\n  # Main pipe - orchestrates the entire workflow\n  - pipe_code: process_meal_nutrition\n    type: PipeSequence\n    description: Orchestrates the complete meal nutrition analysis from parsing to final output\n    inputs:\n      meal_description: MealDescription\n    result: calorie_counter_result\n    output: CalorieCounterResult\n    steps:\n      - pipe: parse_meal_components\n        result: meal_items\n      - pipe: analyze_items_nutrition\n        result: nutritional_data_list\n      - pipe: calculate_totals_and_format\n        result: calorie_counter_result\n\n  - pipe_code: parse_meal_components\n    type: PipeLLM\n    description: Analyzes the meal description and extracts individual food items with their portions\n    inputs:\n      meal_description: MealDescription\n    result: meal_items\n    output: MealItem[]\n\n  - pipe_code: analyze_items_nutrition\n    type: PipeBatch\n    description: Processes each meal item to calculate its nutritional information\n    inputs:\n      meal_items: MealItem[]\n    result: nutritional_data_list\n    output: NutritionalData[]\n    input_list_name: meal_items\n    input_item_name: meal_item\n    branch_pipe_code: calculate_item_nutrition\n\n  - pipe_code: calculate_item_nutrition\n    type: PipeLLM\n    description: Estimates nutritional values for a specific food item and portion\n    inputs:\n      meal_item: MealItem\n    result: nutritional_data\n    output: NutritionalData\n\n  - pipe_code: calculate_totals_and_format\n    type: PipeLLM\n    description: Aggregates all nutritional data, calculates totals, and formats as final JSON output\n    inputs:\n      nutritional_data_list: NutritionalData[]\n    result: calorie_counter_result\n    output: CalorieCounterResult\n```\n\n---\n\n## Variables Recap\n\n| Variable | Description | Concept | Multiplicity | Refines |\n|----------|-------------|---------|--------------|---------|\n| `meal_description` | Input text describing the meal | MealDescription | Single | Text |\n| `meal_items` | Parsed food items with portions | MealItem | List [] | - |\n| `meal_item` | Individual food item in batch | MealItem | Single | - |\n| `nutritional_data` | Nutrition info for one item | NutritionalData | Single | - |\n| `nutritional_data_list` | Nutrition info for all items | NutritionalData | List [] | - |\n| `calorie_counter_result` | Final JSON with items and totals | CalorieCounterResult | Single | Text |"
+            }
+        },
+        "pipe_signatures": {
+            "stuff_code": "LrUvi",
+            "stuff_name": "pipe_signatures",
+            "concept": {
+                "code": "PipeSignature",
+                "domain": "pipe_design",
+                "description": "A pipe contract which says what the pipe does, not how it does it: code (the pipe code in snake_case), type, description, inputs, output.",
+                "structure_class_name": "PipeSignature",
+                "refines": null
+            },
+            "content": {
+                "items": [
+                    {
+                        "code": "process_meal_nutrition",
+                        "type": "PipeSequence",
+                        "pipe_category": "PipeController",
+                        "description": "Main workflow that orchestrates the complete meal nutrition analysis from parsing to final output with items and totals",
+                        "inputs": {
+                            "meal_description": "MealDescription"
+                        },
+                        "result": "calorie_counter_result",
+                        "output": "CalorieCounterResult",
+                        "pipe_dependencies": [
+                            "parse_meal_components",
+                            "analyze_items_nutrition",
+                            "calculate_totals_and_format"
+                        ],
+                        "__class__": "PipeSignature",
+                        "__module__": "pipelex.builder.pipe.pipe_signature"
+                    },
+                    {
+                        "code": "parse_meal_components",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Analyzes the meal description and extracts individual food items with their portions",
+                        "inputs": {
+                            "meal_description": "MealDescription"
+                        },
+                        "result": "meal_items",
+                        "output": "MealItem[]",
+                        "pipe_dependencies": [],
+                        "__class__": "PipeSignature",
+                        "__module__": "pipelex.builder.pipe.pipe_signature"
+                    },
+                    {
+                        "code": "analyze_items_nutrition",
+                        "type": "PipeBatch",
+                        "pipe_category": "PipeController",
+                        "description": "Processes each meal item to calculate its nutritional information",
+                        "inputs": {
+                            "meal_items": "MealItem"
+                        },
+                        "result": "nutritional_data_list",
+                        "output": "NutritionalData[]",
+                        "pipe_dependencies": [
+                            "calculate_item_nutrition"
+                        ],
+                        "__class__": "PipeSignature",
+                        "__module__": "pipelex.builder.pipe.pipe_signature"
+                    },
+                    {
+                        "code": "calculate_item_nutrition",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Estimates nutritional values for a specific food item and portion",
+                        "inputs": {
+                            "meal_item": "MealItem"
+                        },
+                        "result": "nutritional_data",
+                        "output": "NutritionalData",
+                        "pipe_dependencies": [],
+                        "__class__": "PipeSignature",
+                        "__module__": "pipelex.builder.pipe.pipe_signature"
+                    },
+                    {
+                        "code": "calculate_totals_and_format",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Aggregates all nutritional data, calculates totals, and formats as final JSON output",
+                        "inputs": {
+                            "nutritional_data_list": "NutritionalData"
+                        },
+                        "result": "calorie_counter_result",
+                        "output": "CalorieCounterResult",
+                        "pipe_dependencies": [],
+                        "__class__": "PipeSignature",
+                        "__module__": "pipelex.builder.pipe.pipe_signature"
+                    }
+                ]
+            }
+        },
+        "bundle_header_spec": {
+            "stuff_code": "3Xpbn",
+            "stuff_name": "bundle_header_spec",
+            "concept": {
+                "code": "BundleHeaderSpec",
+                "domain": "builder",
+                "description": "A domain information object.",
+                "structure_class_name": "BundleHeaderSpec",
+                "refines": null
+            },
+            "content": {
+                "domain": "meal_nutrition_analysis",
+                "description": "Analyzing meal descriptions to extract nutritional information including calories and macronutrients",
+                "system_prompt": null,
+                "main_pipe": "process_meal_nutrition"
+            }
+        },
+        "pipe_specs": {
+            "stuff_code": "EYc2h",
+            "stuff_name": "pipe_specs",
+            "concept": {
+                "code": "Anything",
+                "domain": "native",
+                "description": "Anything",
+                "structure_class_name": "AnythingContent",
+                "refines": null
+            },
+            "content": {
+                "items": [
+                    {
+                        "pipe_code": "process_meal_nutrition",
+                        "type": "PipeSequence",
+                        "pipe_category": "PipeController",
+                        "description": "Main workflow that orchestrates the complete meal nutrition analysis from parsing to final output with items and totals",
+                        "inputs": {
+                            "meal_description": "MealDescription"
+                        },
+                        "output": "CalorieCounterResult",
+                        "steps": [
+                            {
+                                "pipe_code": "parse_meal_components",
+                                "result": "meal_items",
+                                "__class__": "SubPipeSpec",
+                                "__module__": "pipelex.builder.pipe.sub_pipe_spec"
+                            },
+                            {
+                                "pipe_code": "analyze_items_nutrition",
+                                "result": "nutritional_data",
+                                "__class__": "SubPipeSpec",
+                                "__module__": "pipelex.builder.pipe.sub_pipe_spec"
+                            },
+                            {
+                                "pipe_code": "calculate_totals_and_format",
+                                "result": "calorie_counter_result",
+                                "__class__": "SubPipeSpec",
+                                "__module__": "pipelex.builder.pipe.sub_pipe_spec"
+                            }
+                        ],
+                        "__class__": "PipeSequenceSpec",
+                        "__module__": "pipelex.builder.pipe.pipe_sequence_spec"
+                    },
+                    {
+                        "pipe_code": "parse_meal_components",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Analyzes the meal description and extracts individual food items with their portions",
+                        "inputs": {
+                            "meal_description": "MealDescription"
+                        },
+                        "output": "MealItem[]",
+                        "llm_skill": "llm_to_answer_easy_questions",
+                        "system_prompt": "You are a food analysis assistant. Your task is to parse meal descriptions and extract structured information about individual food items and their portions.",
+                        "prompt": "Analyze the following meal description and identify all individual food items with their portions:\n\n@meal_description\n\nExtract each food item as a separate entry with its name and portion size.",
+                        "__class__": "PipeLLMSpec",
+                        "__module__": "pipelex.builder.pipe.pipe_llm_spec"
+                    },
+                    {
+                        "pipe_code": "analyze_items_nutrition",
+                        "type": "PipeBatch",
+                        "pipe_category": "PipeController",
+                        "description": "Processes each meal item to calculate its nutritional information",
+                        "inputs": {
+                            "meal_items": "MealItem[]"
+                        },
+                        "output": "NutritionalData[]",
+                        "branch_pipe_code": "calculate_item_nutrition",
+                        "input_list_name": "meal_items",
+                        "input_item_name": "meal_item",
+                        "__class__": "PipeBatchSpec",
+                        "__module__": "pipelex.builder.pipe.pipe_batch_spec"
+                    },
+                    {
+                        "pipe_code": "calculate_item_nutrition",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Estimates nutritional values for a specific food item and portion",
+                        "inputs": {
+                            "meal_item": "MealItem"
+                        },
+                        "output": "NutritionalData",
+                        "llm_skill": "llm_to_analyze_data",
+                        "system_prompt": "You are a nutrition expert. Your task is to estimate the nutritional information for food items based on their name and portion size. Provide accurate nutritional data as a structured object.",
+                        "prompt": "Estimate the complete nutritional information for the following food item:\n\nFood item name: $meal_item.name\nPortion size: $meal_item.portion\n\nProvide the nutritional data including calories and macronutrients (protein, carbohydrates, fat, and fiber) for this specific portion.",
+                        "__class__": "PipeLLMSpec",
+                        "__module__": "pipelex.builder.pipe.pipe_llm_spec"
+                    },
+                    {
+                        "pipe_code": "calculate_totals_and_format",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Aggregates all nutritional data, calculates totals, and formats as final JSON output",
+                        "inputs": {
+                            "nutritional_data_list": "NutritionalData[]"
+                        },
+                        "output": "CalorieCounterResult",
+                        "llm_skill": "llm_to_analyze_data",
+                        "system_prompt": "You are a nutritional data aggregation assistant. Your task is to analyze a list of nutritional information for individual food items, calculate the total nutritional values across all items, and produce a structured output.",
+                        "prompt": "Given the following nutritional data for individual meal items:\n\n@nutritional_data_list\n\nCalculate the total nutritional values across all items (sum of calories, protein, carbs, fat, and fiber) and produce a structured result that includes both the individual items and the aggregated totals.",
+                        "__class__": "PipeLLMSpec",
+                        "__module__": "pipelex.builder.pipe.pipe_llm_spec"
+                    }
+                ]
+            }
+        },
+        "pipelex_bundle_spec": {
+            "stuff_code": "HJMsp",
+            "stuff_name": "pipelex_bundle_spec",
+            "concept": {
+                "code": "PipelexBundleSpec",
+                "domain": "builder",
+                "description": "A Pipelex bundle spec.",
+                "structure_class_name": "PipelexBundleSpec",
+                "refines": null
+            },
+            "content": {
+                "domain": "meal_nutrition_analysis",
+                "description": "Analyzing meal descriptions to extract nutritional information including calories and macronutrients",
+                "system_prompt": null,
+                "main_pipe": "process_meal_nutrition",
+                "concept": {
+                    "MealDescription": {
+                        "the_concept_code": "MealDescription",
+                        "description": "A textual description of a meal that may include one or more food items with their quantities or portions.",
+                        "structure": null,
+                        "refines": "Text"
+                    },
+                    "MealItem": {
+                        "the_concept_code": "MealItem",
+                        "description": "A single food item from a meal with its portion size.",
+                        "structure": {
+                            "name": {
+                                "the_field_name": "name",
+                                "description": "The name of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "portion": {
+                                "the_field_name": "portion",
+                                "description": "The portion size or quantity of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null
+                            }
+                        },
+                        "refines": null
+                    },
+                    "NutritionalData": {
+                        "the_concept_code": "NutritionalData",
+                        "description": "Complete nutritional information for a food item including macronutrients and calories.",
+                        "structure": {
+                            "name": {
+                                "the_field_name": "name",
+                                "description": "The name of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "portion": {
+                                "the_field_name": "portion",
+                                "description": "The portion size or quantity of the food item",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "calories": {
+                                "the_field_name": "calories",
+                                "description": "Total calories in the portion",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "protein_g": {
+                                "the_field_name": "protein_g",
+                                "description": "Protein content in grams",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "carbs_g": {
+                                "the_field_name": "carbs_g",
+                                "description": "Carbohydrate content in grams",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "fat_g": {
+                                "the_field_name": "fat_g",
+                                "description": "Fat content in grams",
+                                "type": "number",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "fiber_g": {
+                                "the_field_name": "fiber_g",
+                                "description": "Fiber content in grams",
+                                "type": "number",
+                                "required": null,
+                                "default_value": null
+                            }
+                        },
+                        "refines": null
+                    },
+                    "CalorieCounterResult": {
+                        "the_concept_code": "CalorieCounterResult",
+                        "description": "The complete nutritional breakdown of a meal including individual items and aggregated totals.",
+                        "structure": {
+                            "items": {
+                                "the_field_name": "items",
+                                "description": "List of food items with their nutritional information",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null
+                            },
+                            "totals": {
+                                "the_field_name": "totals",
+                                "description": "Aggregated nutritional totals for the entire meal",
+                                "type": "text",
+                                "required": true,
+                                "default_value": null
+                            }
+                        },
+                        "refines": null
+                    }
+                },
+                "pipe": {
+                    "process_meal_nutrition": {
+                        "pipe_code": "process_meal_nutrition",
+                        "type": "PipeSequence",
+                        "pipe_category": "PipeController",
+                        "description": "Main workflow that orchestrates the complete meal nutrition analysis from parsing to final output with items and totals",
+                        "inputs": {
+                            "meal_description": "MealDescription"
+                        },
+                        "output": "CalorieCounterResult",
+                        "steps": [
+                            {
+                                "pipe_code": "parse_meal_components",
+                                "result": "meal_items"
+                            },
+                            {
+                                "pipe_code": "analyze_items_nutrition",
+                                "result": "nutritional_data"
+                            },
+                            {
+                                "pipe_code": "calculate_totals_and_format",
+                                "result": "calorie_counter_result"
+                            }
+                        ]
+                    },
+                    "parse_meal_components": {
+                        "pipe_code": "parse_meal_components",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Analyzes the meal description and extracts individual food items with their portions",
+                        "inputs": {
+                            "meal_description": "MealDescription"
+                        },
+                        "output": "MealItem[]",
+                        "llm_skill": "llm_to_answer_easy_questions",
+                        "system_prompt": "You are a food analysis assistant. Your task is to parse meal descriptions and extract structured information about individual food items and their portions.",
+                        "prompt": "Analyze the following meal description and identify all individual food items with their portions:\n\n@meal_description\n\nExtract each food item as a separate entry with its name and portion size."
+                    },
+                    "analyze_items_nutrition": {
+                        "pipe_code": "analyze_items_nutrition",
+                        "type": "PipeBatch",
+                        "pipe_category": "PipeController",
+                        "description": "Processes each meal item to calculate its nutritional information",
+                        "inputs": {
+                            "meal_items": "MealItem[]"
+                        },
+                        "output": "NutritionalData[]",
+                        "branch_pipe_code": "calculate_item_nutrition",
+                        "input_list_name": "meal_items",
+                        "input_item_name": "meal_item"
+                    },
+                    "calculate_item_nutrition": {
+                        "pipe_code": "calculate_item_nutrition",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Estimates nutritional values for a specific food item and portion",
+                        "inputs": {
+                            "meal_item": "MealItem"
+                        },
+                        "output": "NutritionalData",
+                        "llm_skill": "llm_to_analyze_data",
+                        "system_prompt": "You are a nutrition expert. Your task is to estimate the nutritional information for food items based on their name and portion size. Provide accurate nutritional data as a structured object.",
+                        "prompt": "Estimate the complete nutritional information for the following food item:\n\nFood item name: $meal_item.name\nPortion size: $meal_item.portion\n\nProvide the nutritional data including calories and macronutrients (protein, carbohydrates, fat, and fiber) for this specific portion."
+                    },
+                    "calculate_totals_and_format": {
+                        "pipe_code": "calculate_totals_and_format",
+                        "type": "PipeLLM",
+                        "pipe_category": "PipeOperator",
+                        "description": "Aggregates all nutritional data, calculates totals, and formats as final JSON output",
+                        "inputs": {
+                            "nutritional_data_list": "NutritionalData[]"
+                        },
+                        "output": "CalorieCounterResult",
+                        "llm_skill": "llm_to_analyze_data",
+                        "system_prompt": "You are a nutritional data aggregation assistant. Your task is to analyze a list of nutritional information for individual food items, calculate the total nutritional values across all items, and produce a structured output.",
+                        "prompt": "Given the following nutritional data for individual meal items:\n\n@nutritional_data_list\n\nCalculate the total nutritional values across all items (sum of calories, protein, carbs, fat, and fiber) and produce a structured result that includes both the individual items and the aggregated totals."
+                    }
+                }
+            }
+        }
+    },
+    "aliases": {
+        "main_stuff": "pipelex_bundle_spec"
+    }
+}
